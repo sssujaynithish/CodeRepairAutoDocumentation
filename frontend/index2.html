@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRepair AI | Intelligent Code Analysis & Fixing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+            --gray-dark: #334155;
+            --sidebar-width: 280px;
+            --header-height: 70px;
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .app-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            transition: var(--transition);
+            z-index: 10;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo-text {
+            font-size: 22px;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gray);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: var(--light);
+            text-decoration: none;
+        }
+
+        .nav-item:hover {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        .nav-item.active {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            height: var(--header-height);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .header-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .control-btn {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+
+        .control-btn:hover {
+            background: rgba(99, 102, 241, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .control-btn.primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .control-btn.primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .language-selector {
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            padding: 10px 15px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        /* Panels Container */
+        .panels-container {
+            flex: 1;
+            display: flex;
+            padding: 30px;
+            gap: 30px;
+            overflow: hidden;
+        }
+
+        .panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: var(--border-radius);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: var(--transition);
+        }
+
+        .panel:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .panel-header {
+            padding: 20px;
+            background: rgba(15, 23, 42, 0.8);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .panel-title i {
+            color: var(--primary);
+        }
+
+        .panel-badge {
+            background: var(--primary);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow: auto;
+            padding: 0;
+        }
+
+        /* Editor Styles */
+        .editor {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            color: var(--light);
+            border: none;
+            padding: 20px;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 15px;
+            line-height: 1.6;
+            resize: none;
+            outline: none;
+            white-space: pre;
+            overflow-wrap: normal;
+            overflow: auto;
+        }
+
+        /* Suggestion Styles */
+        .suggestion-container {
+            padding: 20px;
+            height: 100%;
+            overflow-y: auto;
+        }
+
+        .analysis-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: var(--border-radius);
+            border-left: 4px solid var(--primary);
+        }
+
+        .status-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .issue-card {
+            background: rgba(15, 23, 42, 0.8);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--warning);
+            transition: var(--transition);
+        }
+
+        .issue-card:hover {
+            transform: translateX(5px);
+        }
+
+        .issue-card.critical {
+            border-left-color: var(--danger);
+        }
+
+        .issue-card.improvement {
+            border-left-color: var(--secondary);
+        }
+
+        .issue-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .issue-type {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .issue-type.critical {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .issue-type.improvement {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--secondary);
+        }
+
+        .issue-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .issue-description {
+            color: var(--gray);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 15px;
+        }
+
+        .suggestion-code {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin: 25px 0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            line-height: 1.5;
+            white-space: pre;
+            overflow-x: auto;
+            position: relative;
+        }
+
+        .code-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .code-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .copy-btn {
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: var(--transition);
+        }
+
+        .copy-btn:hover {
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        .suggestion-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .action-btn {
+            padding: 12px 25px;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn.primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+        }
+
+        .action-btn.primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+        }
+
+        .action-btn.secondary {
+            background: transparent;
+            color: var(--gray);
+            border: 1px solid var(--gray);
+        }
+
+        .action-btn.secondary:hover {
+            color: var(--light);
+            border-color: var(--light);
+        }
+
+        /* Loading Animation */
+        .loading-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(99, 102, 241, 0.2);
+            border-left: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .loading-subtext {
+            color: var(--gray);
+            font-size: 14px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 60px;
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        .empty-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .empty-description {
+            color: var(--gray);
+            font-size: 16px;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .panels-container {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 80px;
+                overflow: hidden;
+            }
+            
+            .logo-text, .section-title, .nav-text {
+                display: none;
+            }
+            
+            .logo {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">
+                    <i class="fas fa-bug"></i>
+                </div>
+                <div class="logo-text">CodeRepair AI</div>
+            </div>
+            
+            <div class="nav-section">
+                <div class="section-title">Main</div>
+                <a href="#" class="nav-item active">
+                    <i class="fas fa-code"></i>
+                    <span class="nav-text">Code Editor</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-history"></i>
+                    <span class="nav-text">Analysis History</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-star"></i>
+                    <span class="nav-text">Saved Fixes</span>
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <div class="section-title">Settings</div>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    <span class="nav-text">Preferences</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-palette"></i>
+                    <span class="nav-text">Themes</span>
+                </a>
+                <a href="#" class="nav-item">
+                    <i class="fas fa-info-circle"></i>
+                    <span class="nav-text">About</span>
+                </a>
+            </div>
+            
+            <div class="nav-section" style="margin-top: auto;">
+                <a href="#" class="nav-item">
+                    <i class="fas fa-question-circle"></i>
+                    <span class="nav-text">Help & Support</span>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div class="header-title">AI-Powered Code Repair</div>
+                <div class="header-controls">
+                    <select class="language-selector">
+                        <option value="python">Python</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="java">Java</option>
+                        <option value="cpp">C++</option>
+                        <option value="csharp">C#</option>
+                    </select>
+                    <button class="control-btn">
+                        <i class="fas fa-download"></i> Import
+                    </button>
+                    <button class="control-btn">
+                        <i class="fas fa-share"></i> Export
+                    </button>
+                    <button class="control-btn primary" id="analyzeBtn">
+                        <i class="fas fa-bolt"></i> Analyze Code
+                    </button>
+                </div>
+            </div>
+            
+            <div class="panels-container">
+                <!-- Code Editor Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fas fa-edit"></i> Your Code
+                        </div>
+                        <div class="panel-badge">Unsaved</div>
+                    </div>
+                    <div class="panel-content">
+                        <textarea id="codeEditor" class="editor" placeholder="Write your code here...">def calculate_average(numbers):
+    total = 0
+    for i in range(len(numbers)):
+        total = total + numbers[i]
+    average = total / len(numbers)
+    return average
+
+# Test the function
+nums = [10, 20, 30, 40, 50]
+result = calculate_average(nums)
+print("The average is:", result)</textarea>
+                    </div>
+                </div>
+                
+                <!-- AI Suggestions Panel -->
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fas fa-robot"></i> AI Suggestions
+                        </div>
+                        <div class="panel-badge">3 Issues</div>
+                    </div>
+                    <div class="panel-content">
+                        <div id="suggestionContent" class="suggestion-container">
+                            <div class="analysis-status">
+                                <div class="status-indicator"></div>
+                                <div>AI Analysis Complete - 3 issues found</div>
+                            </div>
+                            
+                            <div class="issue-card improvement">
+                                <div class="issue-header">
+                                    <div class="issue-type improvement">Improvement</div>
+                                    <div class="issue-severity">Low</div>
+                                </div>
+                                <div class="issue-title">Inefficient iteration pattern</div>
+                                <div class="issue-description">Using range(len()) to iterate over a list is not Pythonic. Direct iteration over elements is more readable and efficient.</div>
+                            </div>
+                            
+                            <div class="issue-card">
+                                <div class="issue-header">
+                                    <div class="issue-type">Warning</div>
+                                    <div class="issue-severity">Medium</div>
+                                </div>
+                                <div class="issue-title">Potential division by zero</div>
+                                <div class="issue-description">The code doesn't handle the case when the numbers list is empty, which would cause a division by zero error.</div>
+                            </div>
+                            
+                            <div class="issue-card">
+                                <div class="issue-header">
+                                    <div class="issue-type">Code Style</div>
+                                    <div class="issue-severity">Low</div>
+                                </div>
+                                <div class="issue-title">Missing function documentation</div>
+                                <div class="issue-description">Consider adding a docstring to explain the function's purpose, parameters, and return value.</div>
+                            </div>
+                            
+                            <div class="code-header">
+                                <div class="code-title">Suggested Fixed Code</div>
+                                <button class="copy-btn">
+                                    <i class="fas fa-copy"></i> Copy
+                                </button>
+                            </div>
+                            
+                            <div class="suggestion-code">def calculate_average(numbers):
+    """
+    Calculate the average of a list of numbers.
+    
+    Args:
+        numbers: A list of numerical values
+        
+    Returns:
+        The average of the numbers
+        
+    Raises:
+        ValueError: If the numbers list is empty
+    """
+    if not numbers:
+        raise ValueError("Cannot calculate average of empty list")
+    
+    total = 0
+    for num in numbers:
+        total += num
+        
+    average = total / len(numbers)
+    return average
+
+# Test the function
+nums = [10, 20, 30, 40, 50]
+result = calculate_average(nums)
+print("The average is:", result)</div>
+                            
+                            <div class="suggestion-actions">
+                                <button class="action-btn secondary">
+                                    <i class="fas fa-times"></i> Dismiss
+                                </button>
+                                <button class="action-btn primary" onclick="applySuggestion()">
+                                    <i class="fas fa-check"></i> Apply Fix
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const codeEditor = document.getElementById('codeEditor');
+        const suggestionContent = document.getElementById('suggestionContent');
+        const languageSelector = document.querySelector('.language-selector');
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        
+        // State variables
+        let currentCode = codeEditor.value;
+        let currentLanguage = 'python';
+        let isAnalyzing = false;
+        let debounceTimer = null;
+        
+        // Initialize the application
+        function init() {
+            // Set up event listeners
+            codeEditor.addEventListener('input', handleCodeChange);
+            languageSelector.addEventListener('change', handleLanguageChange);
+            analyzeBtn.addEventListener('click', handleAnalyze);
+            
+            // Update status
+            updateBadge('unsaved');
+        }
+        
+        // Handle code changes with debouncing
+        function handleCodeChange() {
+            currentCode = codeEditor.value;
+            updateBadge('unsaved');
+            
+            // Clear previous timer
+            if (debounceTimer) {
+                clearTimeout(debounceTimer);
+            }
+            
+            // Set new timer for auto-analysis after user stops typing
+            debounceTimer = setTimeout(() => {
+                if (currentCode.trim().length > 10) {
+                    analyzeCode();
+                } else {
+                    showEmptyState();
+                }
+            }, 2000);
+        }
+        
+        // Handle language change
+        function handleLanguageChange() {
+            currentLanguage = languageSelector.value;
+            updateExamples();
+            showEmptyState();
+        }
+        
+        // Handle analyze button
+        function handleAnalyze() {
+            if (currentCode.trim().length === 0) {
+                showEmptyState();
+                return;
+            }
+            
+            analyzeCode();
+        }
+        
+        // Update badge status
+        function updateBadge(status) {
+            const badge = document.querySelector('.panel-badge');
+            if (status === 'unsaved') {
+                badge.textContent = 'Unsaved';
+                badge.style.background = 'var(--warning)';
+            } else if (status === 'analyzing') {
+                badge.textContent = 'Analyzing...';
+                badge.style.background = 'var(--primary)';
+            } else if (status === 'saved') {
+                badge.textContent = 'Saved';
+                badge.style.background = 'var(--secondary)';
+            }
+        }
+        
+        // Update code examples based on language
+        function updateExamples() {
+            const examples = {
+                python: `def calculate_average(numbers):
+    total = 0
+    for i in range(len(numbers)):
+        total = total + numbers[i]
+    average = total / len(numbers)
+    return average
+
+# Test the function
+nums = [10, 20, 30, 40, 50]
+result = calculate_average(nums)
+print("The average is:", result)`,
+                
+                javascript: `function findLargestNumber(arr) {
+    let largest = arr[0];
+    for (let i = 1; i <= arr.length; i++) {
+        if (arr[i] > largest) {
+            largest = arr[i];
+        }
+    }
+    return largest;
+}
+
+// Test the function
+const numbers = [5, 8, 2, 10, 3];
+console.log("The largest number is:", findLargestNumber(numbers));`,
+                
+                java: `public class Calculator {
+    public static int add(int a, int b) {
+        return a + b;
+    }
+    
+    public static int subtract(int a, int b) {
+        return a - b;
+    }
+    
+    public static void main(String[] args) {
+        int x = 10;
+        int y = 5;
+        System.out.println("Addition: " + add(x, y));
+        System.out.println("Subtraction: " + subtract(x, y));
+    }
+}`,
+                
+                cpp: `#include <iostream>
+using namespace std;
+
+int factorial(int n) {
+    if (n == 0) {
+        return 1;
+    } else {
+        return n * factorial(n - 1);
+    }
+}
+
+int main() {
+    int num = 5;
+    cout << "Factorial of " << num << " is: " << factorial(num) << endl;
+    return 0;
+}`,
+                
+                csharp: `using System;
+
+namespace CalculatorApp
+{
+    class Program
+    {
+        static void Main(string[] args)
+        {
+            Console.WriteLine("Enter a number: ");
+            string input = Console.ReadLine();
+            int number = int.Parse(input);
+            
+            if (number > 0)
+            {
+                Console.WriteLine("The number is positive.");
+            }
+            else if (number < 0)
+            {
+                Console.WriteLine("The number is negative.");
+            }
+            else
+            {
+                Console.WriteLine("The number is zero.");
+            }
+        }
+    }
+}`
+            };
+            
+            codeEditor.value = examples[currentLanguage] || '';
+            currentCode = codeEditor.value;
+        }
+        
+        // Main function to analyze code and get suggestions
+        function analyzeCode() {
+            if (isAnalyzing) return;
+            
+            isAnalyzing = true;
+            updateBadge('analyzing');
+            
+            // Show loading state
+            showLoading();
+            
+            // In a real application, this would be an API call to your backend
+            // For this demo, we'll simulate the API call with a timeout
+            setTimeout(() => {
+                // Simulate API response based on the current code and language
+                displaySuggestions();
+                
+                isAnalyzing = false;
+                updateBadge('saved');
+            }, 2500);
+        }
+        
+        // Show loading state
+        function showLoading() {
+            suggestionContent.innerHTML = `
+                <div class="loading-container">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">AI is analyzing your code</div>
+                    <div class="loading-subtext">Checking for bugs, performance issues, and improvements...</div>
+                </div>
+            `;
+        }
+        
+        // Show empty state
+        function showEmptyState() {
+            suggestionContent.innerHTML = `
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <div class="empty-title">No Code to Analyze</div>
+                    <div class="empty-description">Write or paste your code in the editor to get AI-powered bug fixes and improvements.</div>
+                </div>
+            `;
+        }
+        
+        // Display suggestions in the right panel
+        function displaySuggestions() {
+            suggestionContent.innerHTML = `
+                <div class="analysis-status">
+                    <div class="status-indicator"></div>
+                    <div>AI Analysis Complete - 3 issues found</div>
+                </div>
+                
+                <div class="issue-card improvement">
+                    <div class="issue-header">
+                        <div class="issue-type improvement">Improvement</div>
+                        <div class="issue-severity">Low</div>
+                    </div>
+                    <div class="issue-title">Inefficient iteration pattern</div>
+                    <div class="issue-description">Using range(len()) to iterate over a list is not Pythonic. Direct iteration over elements is more readable and efficient.</div>
+                </div>
+                
+                <div class="issue-card">
+                    <div class="issue-header">
+                        <div class="issue-type">Warning</div>
+                        <div class="issue-severity">Medium</div>
+                    </div>
+                    <div class="issue-title">Potential division by zero</div>
+                    <div class="issue-description">The code doesn't handle the case when the numbers list is empty, which would cause a division by zero error.</div>
+                </div>
+                
+                <div class="issue-card">
+                    <div class="issue-header">
+                        <div class="issue-type">Code Style</div>
+                        <div class="issue-severity">Low</div>
+                    </div>
+                    <div class="issue-title">Missing function documentation</div>
+                    <div class="issue-description">Consider adding a docstring to explain the function's purpose, parameters, and return value.</div>
+                </div>
+                
+                <div class="code-header">
+                    <div class="code-title">Suggested Fixed Code</div>
+                    <button class="copy-btn" onclick="copyCode()">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+                
+                <div class="suggestion-code">def calculate_average(numbers):
+    """
+    Calculate the average of a list of numbers.
+    
+    Args:
+        numbers: A list of numerical values
+        
+    Returns:
+        The average of the numbers
+        
+    Raises:
+        ValueError: If the numbers list is empty
+    """
+    if not numbers:
+        raise ValueError("Cannot calculate average of empty list")
+    
+    total = 0
+    for num in numbers:
+        total += num
+        
+    average = total / len(numbers)
+    return average
+
+# Test the function
+nums = [10, 20, 30, 40, 50]
+result = calculate_average(nums)
+print("The average is:", result)</div>
+                
+                <div class="suggestion-actions">
+                    <button class="action-btn secondary">
+                        <i class="fas fa-times"></i> Dismiss
+                    </button>
+                    <button class="action-btn primary" onclick="applySuggestion()">
+                        <i class="fas fa-check"></i> Apply Fix
+                    </button>
+                </div>
+            `;
+        }
+        
+        // Apply the suggested fix to the code editor
+        function applySuggestion() {
+            const fixedCode = `def calculate_average(numbers):
+    """
+    Calculate the average of a list of numbers.
+    
+    Args:
+        numbers: A list of numerical values
+        
+    Returns:
+        The average of the numbers
+        
+    Raises:
+        ValueError: If the numbers list is empty
+    """
+    if not numbers:
+        raise ValueError("Cannot calculate average of empty list")
+    
+    total = 0
+    for num in numbers:
+        total += num
+        
+    average = total / len(numbers)
+    return average
+
+# Test the function
+nums = [10, 20, 30, 40, 50]
+result = calculate_average(nums)
+print("The average is:", result)`;
+            
+            codeEditor.value = fixedCode;
+            currentCode = fixedCode;
+            
+            // Show confirmation
+            const analysisStatus = document.querySelector('.analysis-status');
+            if (analysisStatus) {
+                analysisStatus.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 15px;">
+                        <i class="fas fa-check-circle" style="color: var(--secondary); font-size: 20px;"></i>
+                        <div>Suggestion applied successfully!</div>
+                    </div>
+                `;
+            }
+        }
+        
+        // Copy code to clipboard
+        function copyCode() {
+            const codeElement = document.querySelector('.suggestion-code');
+            const textArea = document.createElement('textarea');
+            textArea.value = codeElement.textContent;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            
+            // Show feedback
+            const copyBtn = document.querySelector('.copy-btn');
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+            }, 2000);
+        }
+        
+        // Initialize the application when the page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

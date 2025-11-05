@@ -1,0 +1,25 @@
+# Ignore virtual environment
+venv/
+
+# Ignore model checkpoints and large files
+model/coderepair_model/
+
+# Ignore cache and temporary files
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+*.tmp
+
+# Ignore Jupyter and dataset cache
+.ipynb_checkpoints/
+datasets_cache/
+
+# Ignore VS Code workspace settings
+.vscode/
+
+# Ignore environment and system files
+.env
+.DS_Store
+Thumbs.db
