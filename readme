@@ -1,0 +1,10 @@
+steps to run the project
+
+from root folder:
+    venv\Scripts\activate
+
+from backend folder:
+     uvicorn main:app --host 127.0.0.1 --port 8000
+
+from frontend folder:
+     python -m http.server 5500

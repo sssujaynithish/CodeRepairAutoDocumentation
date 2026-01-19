@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeRepair AI | Fix & Document Code</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 class="logo">
+                <i class="fas fa-code"></i>
+                CodeRepair AI
+            </h1>
+            <p class="tagline">Intelligent Code Repair & Documentation</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Language Selection -->
+            <div class="language-selector">
+                <label for="language">Programming Language:</label>
+                <select id="language">
+                    <option value="python">Python</option>
+                    <option value="java">Java</option>
+                </select>
+            </div>
+
+            <!-- Code Panels -->
+            <div class="panels-container">
+                <!-- Left Panel - Input -->
+                <div class="panel input-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-bug"></i> Buggy Code</h3>
+                        <button id="repairBtn" class="btn btn-primary">
+                            <i class="fas fa-magic"></i> Repair Code
+                        </button>
+                    </div>
+                    <textarea id="inputCode" placeholder="Paste your buggy code here..."></textarea>
+                </div>
+
+                <!-- Right Panel - Output -->
+                <div class="panel output-panel">
+                    <div class="panel-header">
+                        <h3><i class="fas fa-check-circle"></i> Repaired Code</h3>
+                        
+                    </div>
+                    <div id="outputCode" class="code-output"></div>
+                </div>
+            </div>
+
+            <!-- Documentation Panel -->
+            <div class="doc-panel hidden" id="docPanel">
+                <div class="panel-header">
+                    <h3><i class="fas fa-book"></i> Documentation</h3>
+                    <div class="doc-actions">
+                        <button id="downloadMd" class="btn btn-outline">
+                            <i class="fas fa-download"></i> Markdown
+                        </button>
+                        <button id="downloadPdf" class="btn btn-outline">
+                            <i class="fas fa-file-pdf"></i> PDF
+                        </button>
+                        
+                    </div>
+                </div>
+                <div id="documentation" class="doc-content"></div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="loadingOverlay" class="loading-overlay hidden">
+            <div class="loading-spinner">
+                <i class="fas fa-cog fa-spin"></i>
+                <p>AI is analyzing your code...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
